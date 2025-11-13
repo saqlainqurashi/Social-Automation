@@ -1,0 +1,905 @@
+{
+  "name": "socials automate",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        -192
+      ],
+      "id": "fe798c24-0337-42cc-99fd-4464754cdf95",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "me",
+        "edge": "photos",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "🚀 Looking for passionate sales professionals grow with us!"
+              },
+              {
+                "name": "url",
+                "value": "={{ $json.imageurl }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        544
+      ],
+      "id": "c891f3d4-a9d6-4308-89cc-4c2362e8bfd8",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "Famn2rSO9knhRb7e",
+          "name": "Test Facebook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "={{ $json.node }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        -2208,
+        352
+      ],
+      "id": "4316d74d-5f88-47ba-9665-effd97c5d64e",
+      "name": "Facebook Graph API1",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "dqk9MvnCQaumpo2n",
+          "name": "instagram post"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0b27cd6-f813-4c98-b9e8-0c672291d6ee",
+              "leftValue": "={{ $json.status_code }}",
+              "rightValue": "FINISHED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        32
+      ],
+      "id": "aeea444e-5c88-495a-a220-308f2c0844ef",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "expiration",
+              "value": "600"
+            },
+            {
+              "name": "key",
+              "value": "d8bd8b61efda60e4c536e72c6d859c91"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -64,
+        32
+      ],
+      "id": "d405c1f7-affb-426f-b6c1-133df12a0f51",
+      "name": "Upload to ImgBB"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const link = item.json.link;\n  const match = link.match(/\\/d\\/([^/]+)\\//);\n  const fileId = match ? match[1] : null;\n\n  if (fileId) {\n    item.json.export_link = `https://drive.google.com/uc?export=download&id=${fileId}`;\n  } else {\n    item.json.export_link = link; // fallback\n  }\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -704,
+        -416
+      ],
+      "id": "09f6f42a-a2a1-4bf6-b665-3b685d79fe3e",
+      "name": "drive link conversion"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "db16453c-ed9d-4331-99e2-f34205a1747d",
+              "name": "imageurl",
+              "value": "={{ $json.export_link }}",
+              "type": "string"
+            },
+            {
+              "id": "d2ed3f59-a9b1-47ff-b099-e45664116034",
+              "name": "pageid",
+              "value": "={{ $json['page id'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6ab52ea0-c1e4-4917-8119-f769e11f89ec",
+              "name": "accesstoken",
+              "value": "={{ $json['Access Token'] }}",
+              "type": "string"
+            },
+            {
+              "id": "4ecb1217-1eee-4309-8e7e-55a7a24cc019",
+              "name": "Caption",
+              "value": "={{ $json['Caption'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        -416
+      ],
+      "id": "9f4d9aee-de97-4602-a441-1a6e7b80d0a0",
+      "name": "setting fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        -416
+      ],
+      "id": "d1557bcd-7114-48d8-808e-f140c7bc69a2",
+      "name": "delay for accuracy",
+      "webhookId": "af1ab4f9-0f2f-4a92-b83b-7c179f3dec1e"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -992,
+        -464
+      ],
+      "id": "e2a7699e-bf88-4694-a5b0-733bb2ffc04c",
+      "name": "Loop"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1VfPBgTOZazoT6TjZ1X5lgYx9OW4kdQGkz5ZJAOnNKko",
+          "mode": "list",
+          "cachedResultName": "Socials Automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VfPBgTOZazoT6TjZ1X5lgYx9OW4kdQGkz5ZJAOnNKko/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "clients",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VfPBgTOZazoT6TjZ1X5lgYx9OW4kdQGkz5ZJAOnNKko/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1872,
+        -192
+      ],
+      "id": "e4e0b171-8d91-4ce4-a27e-abf4e7f73c36",
+      "name": "Details for posting",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LZHDqeoO48Rqk2Sl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -752,
+        16
+      ],
+      "id": "1377edd8-ad5b-430f-8f0e-ef45fe4c19af",
+      "name": "Loop1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const link = item.json.link;\n  const match = link.match(/\\/d\\/([^/]+)\\//);\n  const fileId = match ? match[1] : null;\n\n  if (fileId) {\n    item.json.export_link = `https://drive.google.com/uc?export=download&id=${fileId}`;\n  } else {\n    item.json.export_link = link; // fallback\n  }\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        32
+      ],
+      "id": "bcc0ceff-12aa-40bc-bcd1-2ca3fc59e273",
+      "name": "drive link conversion1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.export_link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -256,
+        32
+      ],
+      "id": "6dbde892-4299-4941-b401-5444e65c72eb",
+      "name": "download image"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2048a8ff-176f-4db2-b6fa-cd89607f300c",
+              "name": "node",
+              "value": "={{ $('download image').item.json['Instagram ID'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ce190637-88a3-4f92-ad7b-51a5366cb55f",
+              "name": "post_type",
+              "value": "http_image",
+              "type": "string"
+            },
+            {
+              "id": "c712391b-0a88-477a-b7cf-878676b1be01",
+              "name": "imageurl",
+              "value": "={{ $json.data.url }}",
+              "type": "string"
+            },
+            {
+              "id": "9d740c5f-6a7d-4bcb-820e-4a6a141bb931",
+              "name": "caption",
+              "value": "={{ $('Loop1').item.json.Caption }}",
+              "type": "string"
+            },
+            {
+              "id": "d8bcc935-88af-44ef-94f7-e2878a4b5e33",
+              "name": "accesstoken",
+              "value": "={{ $('download image').item.json['Access Token'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        32
+      ],
+      "id": "e6f6c339-a9b7-4ce0-965d-92b728d21ea5",
+      "name": "setting fields for Insta"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $json.node }}/media?access_token={{ $json.accesstoken }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $json.imageurl }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        32
+      ],
+      "id": "4403d90e-1a37-45f1-af87-48431fb00f06",
+      "name": "container creation",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f15375e-ccbd-410f-a869-2cb8d64240d3",
+              "name": "Container_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        32
+      ],
+      "id": "fa798970-eeb0-48b0-8550-b2d31f8440c5",
+      "name": "Name the container id"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('setting fields for Insta').item.json.node }}/media_publish?access_token={{ $('setting fields for Insta').item.json.accesstoken }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $('container creation').item.json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        16
+      ],
+      "id": "45c4e129-ebf4-45b3-8a37-36ead71e99a0",
+      "name": "post on instagram"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        16
+      ],
+      "id": "67845e7d-bd41-43a3-8b54-d59c2e544cfb",
+      "name": "accuracy delay",
+      "webhookId": "fbba9ee5-0451-417e-b59f-91b74ec1192f"
+    },
+    {
+      "parameters": {
+        "content": "Facebook Posting Workflow",
+        "height": 432,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -560
+      ],
+      "id": "86e57d97-c400-40f3-92d5-bfc64157e4f7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Instagram Posting Workflow",
+        "height": 432,
+        "width": 2992,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -48
+      ],
+      "id": "67f86581-afba-47be-9a15-f9aae94e563f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        32
+      ],
+      "id": "0902d7d1-85c6-4d95-bcf0-daa17a4d1136",
+      "name": "Wait",
+      "webhookId": "4785fbea-9e86-4e0d-a5b2-50ffc7bd3fcf"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v23.0/{{$json[\"Container_id\"]}}?fields=status_code&access_token={{ $('setting fields for Insta').item.json.accesstoken }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "status_code"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1136,
+        32
+      ],
+      "id": "b0d4be52-8ed1-436b-b842-3ffa3d27a14f",
+      "name": "processing status1"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        32
+      ],
+      "id": "824553b6-0fbe-41f1-b38c-eddf549b8092",
+      "name": "Wait1",
+      "webhookId": "92a8a375-355b-4de8-a384-0b95b2ee28a3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{$json.pageid}}/photos?access_token={{ $json.accesstoken }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"message\": $json.Caption, \"url\": $json.imageurl } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -368,
+        -416
+      ],
+      "id": "a7df5d0c-144d-4d06-9d99-ca6f24822efe",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ac26664c-a9d6-4d0c-9784-b9bcf34198ac",
+              "leftValue": "={{ $json['posting day'] }}",
+              "rightValue": "Yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1712,
+        -192
+      ],
+      "id": "11da5423-f06b-4ab9-8a47-6ba743464f48",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8ad56121-3d5d-4551-8e0d-b58e4c6889d4",
+              "leftValue": "={{ $json['Instagram ID'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1008,
+        32
+      ],
+      "id": "572f705d-c3ad-4a77-b2e3-99dd6fa8c2bb",
+      "name": "If2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        240
+      ],
+      "id": "a695b05a-1ee7-43ff-a32c-b1ab70226dfa",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Details for posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Graph API": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "post on instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to ImgBB": {
+      "main": [
+        [
+          {
+            "node": "setting fields for Insta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "drive link conversion": {
+      "main": [
+        [
+          {
+            "node": "setting fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "setting fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "delay for accuracy": {
+      "main": [
+        [
+          {
+            "node": "Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop": {
+      "main": [
+        [],
+        [
+          {
+            "node": "drive link conversion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Details for posting": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "drive link conversion1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "drive link conversion1": {
+      "main": [
+        [
+          {
+            "node": "download image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download image": {
+      "main": [
+        [
+          {
+            "node": "Upload to ImgBB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "setting fields for Insta": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "container creation": {
+      "main": [
+        [
+          {
+            "node": "Name the container id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Name the container id": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "post on instagram": {
+      "main": [
+        [
+          {
+            "node": "accuracy delay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "accuracy delay": {
+      "main": [
+        [
+          {
+            "node": "Loop1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "container creation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "processing status1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "processing status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "delay for accuracy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Loop",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Loop1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ce52c3bc-2d29-4d11-8d7a-a1ba9056ec9a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3f2ecae3412e9a08bbf5a59e7c354fcfbfa9c4cac52a37abdc7b87509678390"
+  },
+  "id": "0KQr05evW8WhJCfo",
+  "tags": []
+}
